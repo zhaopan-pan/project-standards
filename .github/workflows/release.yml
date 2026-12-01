@@ -2,7 +2,8 @@ name: Release
 
 on:
   push:
-    branches: [master]
+    tags:
+      - 'v*'
 
 concurrency:
   group: release-${{ github.ref }}
@@ -26,30 +27,20 @@ jobs:
           package-manager-cache: false
           registry-url: https://registry.npmjs.org
 
-      - name: Detect release version
-        id: version
+      - name: Verify tag matches package version
         run: |
-          current="$(node -p "require('./package.json').version")"
-          previous="$(git show HEAD^:package.json | node -p "JSON.parse(require('fs').readFileSync(0, 'utf8')).version")"
-          if [ "$current" != "$previous" ]; then
-            echo "changed=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "changed=false" >> "$GITHUB_OUTPUT"
-          fi
+          version="$(node -p "require('./package.json').version")"
+          tag="${GITHUB_REF_NAME#v}"
+          test "$version" = "$tag"
 
       - run: pnpm install --frozen-lockfile
-        if: steps.version.outputs.changed == 'true'
       - run: pnpm build
-        if: steps.version.outputs.changed == 'true'
       - run: pnpm check
-        if: steps.version.outputs.changed == 'true'
 
       - name: Publish to npm with Trusted Publishing
-        if: steps.version.outputs.changed == 'true'
         run: npm publish --provenance
 
       - name: Create GitHub Release
-        if: steps.version.outputs.changed == 'true'
-        run: gh release create "v$(node -p \"require('./package.json').version\")" --generate-notes
+        run: gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
