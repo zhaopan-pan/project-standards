@@ -1,0 +1,16 @@
+{
+  // 继承通用类型检查选项。
+  "extends": "./base.json",
+  "compilerOptions": {
+    // 按现代 Node.js 的 ESM 和 CommonJS 规则解析模块。
+    "module": "NodeNext",
+    // 使用现代 Node.js 支持的 JavaScript 版本。
+    "target": "ES2022",
+    // 覆盖与类型检查分离的、由 Node.js 直接执行的源码。
+    "noEmit": true,
+    // 支持 Node.js 运行时可直接识别的 TypeScript 扩展名。
+    "allowImportingTsExtensions": true,
+    // 要求区分值导入和类型导入。
+    "verbatimModuleSyntax": true
+  }
+}

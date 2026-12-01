@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig/node.json",
+  "compilerOptions": {
+    // 使用 Node 的类型声明，并检查可能为空的数组和字典取值。
+    "types": ["node"],
+    "noUncheckedIndexedAccess": true
+  },
+  "include": ["src/**/*.ts", "tsdown.config.ts"]
+}

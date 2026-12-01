@@ -1,0 +1,23 @@
+{
+  // 继承通用类型检查选项。
+  "extends": "./base.json",
+  "compilerOptions": {
+    // 使用现代 JavaScript 和 ESM，由构建工具决定实际输出目标。
+    "target": "ESNext",
+    "module": "ESNext",
+    // 按 Vite 等构建工具的方式解析模块。
+    "moduleResolution": "Bundler",
+    // 允许在导入路径里显式写 TypeScript 扩展名。
+    "allowImportingTsExtensions": true,
+    // 允许从 TypeScript 导入 JSON 文件。
+    "resolveJsonModule": true,
+    // 保留导入语法并要求区分值导入和类型导入。
+    "verbatimModuleSyntax": true,
+    // 确保源码可以被逐文件转换。
+    "isolatedModules": true,
+    // 编译输出交给构建工具。
+    "noEmit": true,
+    // 为 CommonJS 依赖提供默认导入互操作。
+    "esModuleInterop": true
+  }
+}

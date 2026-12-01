@@ -1,0 +1,36 @@
+# 执行顺序与 Blog 现有的提交体验保持一致。
+min_version: 2.2.4
+# Git GUI 日志使用普通文本，只输出失败任务。
+colors: false
+no_tty: true
+output:
+  - failure
+
+pre-commit:
+  # 每一步通过才进入下一步。
+  parallel: false
+  piped: true
+  jobs:
+    - name: Oxlint
+      glob: '*.{astro,cjs,cts,js,jsx,mjs,mts,ts,tsx,svelte,vue}'
+      run: node node_modules/@huanwu/project-standards/dist/cli.mjs lint -- {staged_files}
+      fail_text: Oxlint 检查失败。请按上面的文件、行号和规则修复后重新提交。
+
+    - name: TypeScript
+      run: node node_modules/@huanwu/project-standards/dist/cli.mjs _typecheck-staged
+      fail_text: TypeScript 检查失败。请按上面的文件、行号和错误信息修复后重新提交。
+
+    - name: Oxfmt
+      glob: '*.{astro,cjs,cts,css,graphql,html,js,json,jsonc,jsx,less,md,mdx,mjs,mts,scss,svelte,toml,ts,tsx,vue,yaml,yml}'
+      run: node node_modules/@huanwu/project-standards/dist/cli.mjs format -- {staged_files}
+      # 仅将匹配的暂存文件在格式化后重新加入索引。
+      stage_fixed: true
+      fail_text: Oxfmt 格式化失败。请根据上面的诊断修复后重新提交。
+
+commit-msg:
+  jobs:
+    - name: Commitfmt
+      run: node node_modules/@huanwu/project-standards/dist/cli.mjs _commit-message
+      # 启动器通过环境传递 Git 的消息文件路径。
+      args: ''
+      fail_text: '提交信息不符合约定。请按上面的规则修正，例如 feat: add search page。'

@@ -1,0 +1,10 @@
+{
+  "compilerOptions": {
+    // 默认启用 TypeScript 的严格类型检查。
+    "strict": true,
+    // 文件名大小写在不同操作系统上保持一致。
+    "forceConsistentCasingInFileNames": true,
+    // 跳过依赖声明文件内部的检查，仍检查项目对这些类型的使用。
+    "skipLibCheck": true
+  }
+}
