@@ -1,8 +1,12 @@
 # Project Standards
 
+[English](./README.md) | [简体中文](./README.zh-CN.md)
+
 One CLI for JavaScript and TypeScript projects that keeps Oxlint, Oxfmt, TypeScript checks, and Git commit validation on the same rules.
 
 It replaces the usual combination of ESLint, Prettier, Husky, lint-staged, and commitlint with a single package and a single project config file.
+
+Use one baseline across personal projects, company-internal projects, and monorepos. Customize only the rules that differ instead of maintaining separate tool configs in every repository.
 
 ## Quick start
 
