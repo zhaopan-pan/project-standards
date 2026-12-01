@@ -4,7 +4,7 @@
   "description": "Unified lint, format, typecheck, and Git commit standards for JS/TS projects",
   "type": "module",
   "bin": {
-    "pstd": "./dist/cli.mjs"
+    "pstd": "dist/cli.mjs"
   },
   "exports": {
     ".": {
