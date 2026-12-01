@@ -51,7 +51,7 @@
     "lint": "node dist/cli.mjs lint src tsdown.config.ts",
     "check": "node dist/cli.mjs check",
     "prepack": "pnpm build",
-    "release": "pnpm build && pnpm check && bumpp"
+    "release": "pnpm build && pnpm check && bumpp --no-tag --push --commit 'chore: 发布 v{version}'"
   },
   "devDependencies": {
     "@types/node": "26.6.11",
