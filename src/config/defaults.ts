@@ -84,8 +84,8 @@ export const defaultConfig: ResolvedConfig = {
         // 标题必须包含类型和至少一个字符的描述。
         'type-required': true,
         'description-min-length': 1,
-        // 标题长度上限为 108，描述末尾不要求句号。
-        'max-length': 108,
+        // 标题长度上限为 150，描述末尾不要求句号。
+        'max-length': 150,
         'description-full-stop': false,
       },
       footer: {
