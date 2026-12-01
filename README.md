@@ -11,7 +11,7 @@ Use one baseline across personal projects, company-internal projects, and monore
 ## Quick start
 
 ```sh
-pnpm add -D @huanwu/project-standards
+pnpm add -D @huan-wu/project-standards
 pnpm exec pstd init
 pnpm check
 ```
@@ -35,7 +35,7 @@ Add an optional config file at the repository root. Project values are merged ov
 
 ```ts
 // project-standards.config.ts
-import { defineConfig } from '@huanwu/project-standards';
+import { defineConfig } from '@huan-wu/project-standards';
 
 export default defineConfig({
   oxlint: {
@@ -54,7 +54,7 @@ Supported config names are `project-standards.config.ts`, `.mts`, or `.mjs`. Typ
 
 ```json
 {
-  "extends": "@huanwu/project-standards/tsconfig/bundler.json"
+  "extends": "@huan-wu/project-standards/tsconfig/bundler.json"
 }
 ```
 

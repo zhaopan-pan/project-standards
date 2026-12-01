@@ -5,7 +5,11 @@ import { git, packageDirectory, packageRoot, run } from './runtime.ts';
 const hookNames = ['pre-commit', 'commit-msg'] as const;
 // Git 钩子目录可由多个工作树共享，启用状态放在各自的 Git 目录里。
 const marker = 'project-standards-enabled';
-const managed = '# Managed by @huanwu/project-standards.';
+const managedMarkers = [
+  '# Managed by @huan-wu/project-standards.',
+  // 兼容改名前由旧包生成的钩子。
+  '# Managed by @huanwu/project-standards.',
+];
 // 接管改名前由规范包安装的钩子，其他工具管理的脚本仍按冲突处理。
 const legacyMarker = 'dev-standards-enabled';
 const legacyManaged = '# Managed by @huanwu/dev-standards.';
@@ -31,7 +35,7 @@ export function prepareHooks(root: string): Array<{ path: string; content: strin
     const path = resolve(hooksDir, name);
     if (existsSync(path)) {
       const lines = readFileSync(path, 'utf8').split('\n');
-      if (!lines.includes(managed) && !lines.includes(legacyManaged)) {
+      if (!managedMarkers.some(marker => lines.includes(marker)) && !lines.includes(legacyManaged)) {
         throw new Error(`已有 Git 钩子：${path}。请先迁移该脚本。`);
       }
     }
@@ -40,10 +44,10 @@ export function prepareHooks(root: string): Array<{ path: string; content: strin
       path,
       mode: 0o755,
       content: `#!/bin/sh
-${managed}
+${managedMarkers[0]}
 git_dir=$(git rev-parse --absolute-git-dir) || exit 1
 if [ -f "$git_dir/${marker}" ]; then
-  cli=node_modules/@huanwu/project-standards/dist/cli.mjs
+  cli=node_modules/@huan-wu/project-standards/dist/cli.mjs
 elif [ -f "$git_dir/${legacyMarker}" ]; then
   # 其他工作树可能仍在使用改名前的包。
   cli=node_modules/@huanwu/dev-standards/dist/cli.mjs

@@ -19,7 +19,7 @@ const temporaryConfigs = '/.pstd-oxc-*.mjs';
  * @returns {string} 写入工作区设置的可移植路径。
  */
 export function editorConfigPath(tool: OxcTool): string {
-  return `node_modules/@huanwu/project-standards/config/${tool}.mjs`;
+  return `node_modules/@huan-wu/project-standards/config/${tool}.mjs`;
 }
 
 /**

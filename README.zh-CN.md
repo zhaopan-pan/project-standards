@@ -11,7 +11,7 @@
 ## 快速开始
 
 ```sh
-pnpm add -D @huanwu/project-standards
+pnpm add -D @huan-wu/project-standards
 pnpm exec pstd init
 pnpm check
 ```
@@ -35,7 +35,7 @@ pnpm check
 
 ```ts
 // project-standards.config.ts
-import { defineConfig } from '@huanwu/project-standards';
+import { defineConfig } from '@huan-wu/project-standards';
 
 export default defineConfig({
   oxlint: {
@@ -54,7 +54,7 @@ export default defineConfig({
 
 ```json
 {
-  "extends": "@huanwu/project-standards/tsconfig/bundler.json"
+  "extends": "@huan-wu/project-standards/tsconfig/bundler.json"
 }
 ```
 
