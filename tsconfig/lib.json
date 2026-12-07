@@ -1,0 +1,21 @@
+{
+  // 继承通用类型检查选项，面向纯 TypeScript 库项目。
+  "extends": "./base.json",
+  "compilerOptions": {
+    // 产出面向现代运行时的 ESM，由 tsdown 等构建工具生成最终产物。
+    "target": "ESNext",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "allowImportingTsExtensions": true,
+    "resolveJsonModule": true,
+    // 要求显式区分值导入与类型导入，保障声明文件干净无副作用。
+    "verbatimModuleSyntax": true,
+    "isolatedModules": true,
+    "declaration": true,
+    "noEmit": true,
+    "esModuleInterop": true,
+    // 启用增量类型缓存，加速重复检查。
+    "incremental": true,
+    "tsBuildInfoFile": "./node_modules/.cache/tsconfig.lib.tsbuildinfo"
+  }
+}

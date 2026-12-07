@@ -1,11 +1,28 @@
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { defaultConfig } from './defaults.ts';
-import type { LoadedConfig, ProjectConfig, ResolvedConfig } from './types.ts';
+import { createDefaultConfig, defaultConfig } from './defaults/index.ts';
+import type { LoadedConfig, ProjectConfig, ProjectMode, ResolvedConfig } from './types.ts';
 
-export { defaultConfig } from './defaults.ts';
-export type { LoadedConfig, ProjectConfig, ResolvedConfig, TypecheckConfig } from './types.ts';
+export {
+  createDefaultConfig,
+  defaultCommitfmtConfig,
+  defaultConfig,
+  defaultOxfmtConfig,
+  defaultPnpmWorkspace,
+  defaultVueTemplateRules,
+} from './defaults/index.ts';
+export type {
+  LoadedConfig,
+  PnpmWorkspaceConfig,
+  ProjectConfig,
+  ProjectMode,
+  PublintConfig,
+  ResolvedConfig,
+  TypecheckConfig,
+  VueTemplateLintConfig,
+  VueTemplateRuleEntry,
+} from './types.ts';
 
 /**
  * 为项目配置文件提供字段类型和编辑器补全。
@@ -40,7 +57,35 @@ function merge(base: unknown, override: unknown): unknown {
 }
 
 /**
- * 从工作树根目录加载一份项目覆盖，并合并内置默认值。
+ * 校验并规范化项目模式。
+ * @param {unknown} value - 项目配置中声明的 mode 值。
+ * @param {string} file - 配置文件路径，用于错误提示。
+ * @returns {ProjectMode} 合法的项目模式。
+ */
+function resolveMode(value: unknown, file: string): ProjectMode {
+  if (value === undefined) return 'lib';
+  if (value === 'lib' || value === 'vue') return value;
+  throw new Error(`${file} 的 mode 必须为 "lib" 或 "vue"，当前为 ${String(value)}。`);
+}
+
+/**
+ * 将布尔快捷开关规范化为对象形式，便于与默认配置深度合并。
+ * @param {Record<string, unknown>} raw - 项目显式导出的覆盖对象。
+ * @returns {Record<string, unknown>} 规范化后的覆盖对象副本。
+ */
+function normalizeOverrides(raw: Record<string, unknown>): Record<string, unknown> {
+  const next: Record<string, unknown> = { ...raw };
+  if (typeof next.vueTemplateLint === 'boolean') {
+    next.vueTemplateLint = { enabled: next.vueTemplateLint };
+  }
+  if (typeof next.publint === 'boolean') {
+    next.publint = { enabled: next.publint };
+  }
+  return next;
+}
+
+/**
+ * 从工作树根目录加载一份项目覆盖，并合并对应模式的内置默认值。
  * @param {string | URL} directory - 工作树根目录路径，或指向该目录的文件 URL。
  * @returns {Promise<LoadedConfig>} 同时包含生效配置和项目显式声明的覆盖项。
  * @throws {Error} 找到多个配置文件、默认导出无效或有未知顶层字段时抛出。
@@ -63,5 +108,11 @@ export async function loadConfig(directory: string | URL): Promise<LoadedConfig>
       throw new Error(`${file} 包含未知配置项 ${key}。`);
     }
   }
-  return { config: merge(structuredClone(defaultConfig), overrides) as ResolvedConfig, overrides };
+  const mode = resolveMode(overrides.mode, file);
+  const base = createDefaultConfig(mode);
+  const normalized = normalizeOverrides(overrides);
+  return {
+    config: merge(base, normalized) as ResolvedConfig,
+    overrides: overrides as ProjectConfig,
+  };
 }

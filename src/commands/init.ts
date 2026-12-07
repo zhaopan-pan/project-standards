@@ -6,6 +6,7 @@ import { CLI_NAME } from '../cli-name.ts';
 import type { LoadedConfig } from '../config/index.ts';
 import { prepareHooks } from '../integrations/lefthook.ts';
 import { editorConfigPath, removeManagedEditorIgnores, removeOldOxcConfigs } from '../integrations/oxc.ts';
+import { preparePnpmWorkspace } from '../integrations/pnpm-workspace.ts';
 
 const formatter = 'oxc.oxc-vscode';
 const prettier = 'esbenp.prettier-vscode';
@@ -28,6 +29,14 @@ const supportedLanguages = [
   'vue',
   'yaml',
 ];
+
+const jsoncAssociations: Record<string, string> = {
+  'tsconfig/*.json': 'jsonc',
+  'tsconfig*.json': 'jsonc',
+  '**/tsconfig.*.json': 'jsonc',
+  '.oxlintrc.json': 'jsonc',
+  '.oxfmtrc.json': 'jsonc',
+};
 
 /**
  * 局部修改 JSONC 属性，保留已有注释和换行风格。
@@ -131,6 +140,15 @@ function updateEditor(root: string, loaded: LoadedConfig): { path: string; conte
   content = updateJson(content, ['oxc.configPath'], editorConfigPath('oxlint'));
   content = updateJson(content, ['oxc.fmt.configPath'], editorConfigPath('oxfmt'));
   content = updateJson(content, ['oxc.enable.oxfmt'], true);
+  const existingAssociations =
+    settings['files.associations'] && typeof settings['files.associations'] === 'object'
+      ? (settings['files.associations'] as Record<string, unknown>)
+      : {};
+  for (const [pattern, language] of Object.entries(jsoncAssociations)) {
+    if (existingAssociations[pattern] === undefined) {
+      content = updateJson(content, ['files.associations', pattern], language);
+    }
+  }
   if (migrations.length) console.log(`VS Code 默认格式化工具已从 Prettier 切换到 Oxfmt：${migrations.join(' ')}`);
   return { path, content };
 }
@@ -145,6 +163,8 @@ function updateEditor(root: string, loaded: LoadedConfig): { path: string; conte
 export function init(root: string, loaded: LoadedConfig, configureEditor: boolean): void {
   // 先准备全部文件，遇到配置或钩子冲突时可以在写入前报错。
   const files: { path: string; content: string; mode?: number }[] = [updateScripts(root), ...prepareHooks(root)];
+  const pnpmWorkspace = preparePnpmWorkspace(root, loaded);
+  if (pnpmWorkspace) files.push(pnpmWorkspace);
   if (configureEditor) files.push(updateEditor(root, loaded));
   for (const file of files) {
     mkdirSync(dirname(file.path), { recursive: true });

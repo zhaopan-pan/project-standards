@@ -2,7 +2,7 @@
 import { realpathSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { CLI_NAME } from './cli-name.ts';
-import { format, lint, typecheck } from './commands/checks.ts';
+import { format, lint, publint, typecheck } from './commands/checks.ts';
 import { init } from './commands/init.ts';
 import { loadConfig } from './config/index.ts';
 import { commitMessage } from './integrations/commitfmt.ts';
@@ -11,11 +11,12 @@ import { git } from './integrations/runtime.ts';
 
 const help = `用法：${CLI_NAME} <命令>
 
-  init [--vscode]          初始化命令和 Git 钩子，可选配置 VS Code
-  check                   检查 lint、格式和 TypeScript
-  lint [文件...]           检查指定文件或项目
+  init [--vscode]          初始化命令、pnpm-workspace.yaml 与 Git 钩子，可选配置 VS Code
+  check                   检查 lint、格式、TypeScript 与 publint（lib 模式）
+  lint [文件...]           检查指定文件或项目（Oxlint + 可配 Vue 模板 ESLint）
   format [--check] [文件...] 格式化指定文件或项目
-  typecheck               检查 TypeScript 项目
+  typecheck               检查 TypeScript / vue-tsc 项目
+  publint                 检查包导出与发布产物规范（publint）
   commit-message <文件>    校验一条 Git 提交信息
 `;
 
@@ -49,15 +50,22 @@ async function main(args: string[]): Promise<number> {
       return 0;
     case 'check': {
       // 保留每个检查的诊断，退出码取第一个失败结果。
-      const results = [lint(root, loaded, []), format(root, loaded, [], true), typecheck(root, loaded)];
+      const results = [
+        await lint(root, loaded, []),
+        format(root, loaded, [], true),
+        typecheck(root, loaded),
+        await publint(root, loaded),
+      ];
       return results.find(status => status !== 0) ?? 0;
     }
     case 'lint':
-      return lint(root, loaded, paths);
+      return await lint(root, loaded, paths);
     case 'format':
       return format(root, loaded, option === '--check' ? parameters.slice(1) : paths, option === '--check');
     case 'typecheck':
       return typecheck(root, loaded);
+    case 'publint':
+      return await publint(root, loaded);
     case '_typecheck-staged':
       return typecheck(root, loaded, true);
     case '_commit-message':

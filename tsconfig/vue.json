@@ -1,0 +1,11 @@
+{
+  // 继承打包器类型检查选项，面向 Vue 3 + TypeScript 项目。
+  "extends": "./bundler.json",
+  "compilerOptions": {
+    // 保留 JSX 交给 Vue 编译管线处理。
+    "jsx": "preserve",
+    // 启用增量类型缓存，配合 vue-tsc 减少重复全量检查耗时。
+    "incremental": true,
+    "tsBuildInfoFile": "./node_modules/.cache/vue-tsc.tsbuildinfo"
+  }
+}
