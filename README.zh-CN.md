@@ -8,7 +8,7 @@
 
 适用于个人多个项目、公司内部项目和 monorepo：先使用统一基础规则，再只覆盖项目之间确实不同的配置。
 
-## 快速开始
+## 快速开始 
 
 ```sh
 pnpm add -D @huan-wu/project-standards
