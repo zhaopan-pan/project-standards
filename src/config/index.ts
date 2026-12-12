@@ -2,15 +2,27 @@ import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createDefaultConfig, defaultConfig } from './defaults/index.ts';
-import type { LoadedConfig, ProjectConfig, ProjectMode, ResolvedConfig } from './types.ts';
+import type { LoadedConfig, ProjectConfig, ProjectMode, ResolvedConfig, StrictConfig } from './types.ts';
 
 export {
+  baseOxlintRules,
   createDefaultConfig,
+  createOxlintDefaultConfig,
+  createPublintDefaultConfig,
+  createVueTemplateLintDefaultConfig,
   defaultCommitfmtConfig,
   defaultConfig,
   defaultOxfmtConfig,
+  defaultOxfmtIgnorePatterns,
+  defaultOxlintGlobals,
+  defaultOxlintIgnorePatterns,
   defaultPnpmWorkspace,
   defaultVueTemplateRules,
+  libOxlintRules,
+  strictTsOxlintRules,
+  strictVueOxlintRules,
+  strictVueTemplateRules,
+  vueOxlintRules,
 } from './defaults/index.ts';
 export type {
   LoadedConfig,
@@ -19,6 +31,7 @@ export type {
   ProjectMode,
   PublintConfig,
   ResolvedConfig,
+  StrictConfig,
   TypecheckConfig,
   VueTemplateLintConfig,
   VueTemplateRuleEntry,
@@ -69,6 +82,34 @@ function resolveMode(value: unknown, file: string): ProjectMode {
 }
 
 /**
+ * 校验并规范化严格模式配置。
+ * @param {unknown} value - 项目配置中声明的 strict 值。
+ * @param {string} file - 配置文件路径，用于错误提示。
+ * @returns {Required<StrictConfig>} 规范化后的严格模式配置。
+ */
+function resolveStrict(value: unknown, file: string): Required<StrictConfig> {
+  if (value === undefined) return { enable: false, vue: false };
+  if (!isObject(value)) {
+    throw new Error(`${file} 的 strict 必须为对象，包含 enable: boolean 与可选 vue?: boolean。`);
+  }
+  for (const key of Object.keys(value)) {
+    if (key !== 'enable' && key !== 'vue') {
+      throw new Error(`${file} 的 strict 包含未知配置项 ${key}（仅支持 enable、vue）。`);
+    }
+  }
+  if (typeof value.enable !== 'boolean') {
+    throw new Error(`${file} 的 strict.enable 必须为布尔值。`);
+  }
+  if (value.vue !== undefined && typeof value.vue !== 'boolean') {
+    throw new Error(`${file} 的 strict.vue 必须为布尔值。`);
+  }
+  return {
+    enable: value.enable,
+    vue: value.vue ?? false,
+  };
+}
+
+/**
  * 将布尔快捷开关规范化为对象形式，便于与默认配置深度合并。
  * @param {Record<string, unknown>} raw - 项目显式导出的覆盖对象。
  * @returns {Record<string, unknown>} 规范化后的覆盖对象副本。
@@ -109,7 +150,8 @@ export async function loadConfig(directory: string | URL): Promise<LoadedConfig>
     }
   }
   const mode = resolveMode(overrides.mode, file);
-  const base = createDefaultConfig(mode);
+  const strict = resolveStrict(overrides.strict, file);
+  const base = createDefaultConfig(mode, strict);
   const normalized = normalizeOverrides(overrides);
   return {
     config: merge(base, normalized) as ResolvedConfig,

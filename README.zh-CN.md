@@ -20,14 +20,15 @@ pnpm check
 
 ## 命令
 
-| 命令                                   | 用途                                    |
-| -------------------------------------- | --------------------------------------- |
-| `pnpm check`                           | 运行 lint、格式检查和 TypeScript 检查。 |
-| `pnpm lint`                            | 只运行 Oxlint。                         |
-| `pnpm exec pstd format`                | 用 Oxfmt 写入格式化结果。               |
-| `pnpm exec pstd format --check`        | 只检查格式，不写入文件。                |
-| `pnpm exec pstd typecheck`             | 运行 TypeScript 检查。                  |
-| `pnpm exec pstd commit-message <file>` | 校验一条 Git 提交信息。                 |
+| 命令                                   | 用途                                                         |
+| -------------------------------------- | ------------------------------------------------------------ |
+| `pnpm check`                           | 运行 lint、格式检查、TypeScript 检查与 publint（lib 模式）。 |
+| `pnpm lint`                            | 运行 Oxlint，Vue 模式下自动串联精简 Vue 模板 ESLint 校验。   |
+| `pnpm exec pstd format`                | 用 Oxfmt 写入格式化结果。                                    |
+| `pnpm exec pstd format --check`        | 只检查格式，不写入文件。                                     |
+| `pnpm exec pstd typecheck`             | 运行 TypeScript / vue-tsc 检查。                             |
+| `pnpm exec pstd publint`               | 运行 publint 发布产物规范检查。                              |
+| `pnpm exec pstd commit-message <file>` | 校验一条 Git 提交信息。                                      |
 
 ## 项目配置
 
@@ -38,6 +39,11 @@ pnpm check
 import { defineConfig } from '@huan-wu/project-standards';
 
 export default defineConfig({
+  mode: 'vue',
+  strict: {
+    enable: true,
+    vue: true,
+  },
   oxlint: {
     ignorePatterns: ['coverage/**'],
   },
@@ -50,6 +56,11 @@ export default defineConfig({
 });
 ```
 
+- `mode`：`'lib'`（纯 TS 库，默认）或 `'vue'`（Vue 3 项目，自动开启 Oxlint Vue 插件与 Vue 模板 ESLint 补齐校验）。
+- `strict`：严格模式配置，支持：
+  - `enable: boolean`：开启后将 TypeScript 关键规则升级为严格模式（如 `typescript/no-explicit-any` 升为 `error`）。
+  - `vue?: boolean`：开启 Vue 严格规则（模板组件大驼峰命名、选项大驼峰命名、单块最大行数、最大 props 数量、最大模板深度、块顺序、组件名与文件名匹配、模板稀疏数组与常量条件校验）。
+
 支持 `project-standards.config.ts`、`.mts` 或 `.mjs`。也可以使用 TypeScript 预设：
 
 ```json
@@ -58,7 +69,7 @@ export default defineConfig({
 }
 ```
 
-`base.json` 提供通用的严格 TypeScript 配置；`bundler.json` 适合由打包器管理的 ESM 代码；`node.json` 适合 Node.js 代码。
+`base.json` 提供通用的严格 TypeScript 配置；`bundler.json` 适合由打包器管理的 ESM 代码；`node.json` 适合 Node.js 代码；`lib.json` 适合库构建；`vue.json` 适合 Vue 3 项目。
 
 ## Git 钩子
 

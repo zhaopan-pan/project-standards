@@ -58,6 +58,7 @@
     "build": "tsdown",
     "lint": "node dist/cli.mjs lint src tsdown.config.ts",
     "check": "node dist/cli.mjs check",
+    "test": "node --test test/*.test.mjs",
     "prepack": "pnpm build",
     "release": "pnpm build && pnpm check && bumpp"
   },

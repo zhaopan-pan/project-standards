@@ -1,7 +1,6 @@
 import { statSync } from 'node:fs';
 import { relative, resolve } from 'node:path';
 import type { Linter } from 'eslint';
-import { defaultVueTemplateRules } from '../config/defaults/vue-eslint.ts';
 import type { LoadedConfig } from '../config/index.ts';
 
 /**
@@ -56,10 +55,7 @@ export async function runVueTemplateLint(root: string, loaded: LoadedConfig, pat
   const tsParser = tsParserModule.default ?? tsParserModule;
 
   const ignores = ['**/node_modules/**', '**/dist/**', ...(loaded.config.oxlint.ignorePatterns ?? []), ...options.ignorePatterns];
-  const rules: Linter.RulesRecord = {
-    ...(defaultVueTemplateRules as Linter.RulesRecord),
-    ...(options.rules as Linter.RulesRecord),
-  };
+  const rules: Linter.RulesRecord = options.rules as Linter.RulesRecord;
 
   const eslint = new ESLint({
     cwd: root,
@@ -68,7 +64,8 @@ export async function runVueTemplateLint(root: string, loaded: LoadedConfig, pat
     overrideConfig: [
       { ignores },
       {
-        files: ['**/*.vue'],
+        files: ['*.vue', '**/*.vue'],
+        processor: 'vue/vue',
         languageOptions: {
           parser: vueParser as Linter.Parser,
           parserOptions: {

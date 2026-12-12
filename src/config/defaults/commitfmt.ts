@@ -7,6 +7,7 @@ export const defaultCommitfmtConfig: ResolvedConfig['commitfmt'] = {
       // 项目可以替换这一整组允许的提交类型。
       'type-enum': [
         'feat',
+        'lang',
         'task',
         'fix',
         'docs',

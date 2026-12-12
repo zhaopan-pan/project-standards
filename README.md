@@ -20,14 +20,15 @@ pnpm check
 
 ## Commands
 
-| Command                                | Purpose                                         |
-| -------------------------------------- | ----------------------------------------------- |
-| `pnpm check`                           | Run lint, format checks, and TypeScript checks. |
-| `pnpm lint`                            | Run Oxlint.                                     |
-| `pnpm exec pstd format`                | Write Oxfmt changes.                            |
-| `pnpm exec pstd format --check`        | Check formatting without writing files.         |
-| `pnpm exec pstd typecheck`             | Run TypeScript checks.                          |
-| `pnpm exec pstd commit-message <file>` | Validate a Git commit message.                  |
+| Command                                | Purpose                                                                  |
+| -------------------------------------- | ------------------------------------------------------------------------ |
+| `pnpm check`                           | Run lint, format checks, TypeScript checks, and publint (in `lib` mode). |
+| `pnpm lint`                            | Run Oxlint (plus lightweight Vue template ESLint in `vue` mode).         |
+| `pnpm exec pstd format`                | Write Oxfmt changes.                                                     |
+| `pnpm exec pstd format --check`        | Check formatting without writing files.                                  |
+| `pnpm exec pstd typecheck`             | Run TypeScript / `vue-tsc` checks.                                       |
+| `pnpm exec pstd publint`               | Run publint package export checks.                                       |
+| `pnpm exec pstd commit-message <file>` | Validate a Git commit message.                                           |
 
 ## Project configuration
 
@@ -38,6 +39,11 @@ Add an optional config file at the repository root. Project values are merged ov
 import { defineConfig } from '@huan-wu/project-standards';
 
 export default defineConfig({
+  mode: 'vue',
+  strict: {
+    enable: true,
+    vue: true,
+  },
   oxlint: {
     ignorePatterns: ['coverage/**'],
   },
@@ -50,6 +56,11 @@ export default defineConfig({
 });
 ```
 
+- `mode`: `'lib'` (TypeScript library, default) or `'vue'` (Vue 3 project with Oxlint Vue rules + zero-overlap Vue template ESLint rules).
+- `strict`: Strict mode options:
+  - `enable: boolean`: Elevates key TypeScript rules to strict mode (e.g. `typescript/no-explicit-any` becomes `error`).
+  - `vue?: boolean`: Enables strict Vue rules (PascalCase component naming, block line limits, max props, max template depth, block order, component-filename matching, and template sparse array / constant condition checks).
+
 Supported config names are `project-standards.config.ts`, `.mts`, or `.mjs`. TypeScript presets are also available:
 
 ```json
@@ -58,7 +69,7 @@ Supported config names are `project-standards.config.ts`, `.mts`, or `.mjs`. Typ
 }
 ```
 
-Use `base.json` for general strict TypeScript settings, `bundler.json` for bundler-managed ESM code, and `node.json` for Node.js code.
+Use `base.json` for general strict TypeScript settings, `bundler.json` for bundler-managed ESM code, `node.json` for Node.js code, `lib.json` for libraries, and `vue.json` for Vue 3 projects.
 
 ## Git hooks
 

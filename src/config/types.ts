@@ -4,6 +4,14 @@ import type { OxlintConfig } from 'oxlint';
 /** 项目预设模式：纯 TS 库（lib）或 Vue 3 项目（vue）。 */
 export type ProjectMode = 'lib' | 'vue';
 
+/** 严格模式配置。 */
+export interface StrictConfig {
+  /** 是否开启严格模式（将 TS 关键规则升级为 error，例如 no-explicit-any）。 */
+  enable: boolean;
+  /** 是否开启 Vue 的严格规则。 */
+  vue?: boolean;
+}
+
 /** Commitfmt 配置中可写入 TOML 的值。 */
 type TomlValue = string | number | boolean | TomlValue[] | { [key: string]: TomlValue };
 type CommitfmtConfig = Record<string, TomlValue>;
@@ -65,6 +73,8 @@ export interface PnpmWorkspaceConfig {
 export interface ProjectConfig {
   /** 项目模式：lib（纯 TS 库，默认）或 vue（Vue 3 项目）。 */
   mode?: ProjectMode;
+  /** 严格模式配置（支持 enable 与可选 vue 严格规则开关）。 */
+  strict?: StrictConfig;
   /** 默认 Oxlint 规则的覆盖项。 */
   oxlint?: OxlintConfig;
   /** 默认 Oxfmt 选项的覆盖项。 */
@@ -88,6 +98,7 @@ export interface ProjectConfig {
 /** 合并默认值后的生效配置。 */
 export interface ResolvedConfig {
   mode: ProjectMode;
+  strict: Required<StrictConfig>;
   oxlint: OxlintConfig;
   oxfmt: OxfmtConfig;
   vueTemplateLint: Required<VueTemplateLintConfig>;
