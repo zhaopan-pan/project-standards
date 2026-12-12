@@ -1,6 +1,6 @@
 {
   "name": "@huan-wu/project-standards",
-  "version": "0.0.2",
+  "version": "0.0.3",
   "description": "Unified lint, format, typecheck, and Git commit standards for JS/TS projects",
   "type": "module",
   "bin": {
